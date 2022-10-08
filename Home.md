@@ -1,5 +1,4 @@
 ## Cowl Virtual Machine
-Functionality:<br>
 Bytecode is taken as an input. The virtual machine assumes the compiler has done most of the error checking, and as such will try to run each instruction given to it one by one. 
 
 Internally, each stack frame is assigned a new scope. A stack frame is simply placed in the stack in the top position. A scope is assigned to a stack frame, but also contains a parent scope. Variables are defined in a scope, whereas instructions to run are stored in a stack frame. A scope holds onto all its variables and keeps them alive. When a scope goes out of scope, it will also make all its variables go out of scope. There is one exception to this, and that is when a capturing function is returned as a return value. If it relies on its scope staying alive, it will keep it alive.
@@ -11,3 +10,8 @@ There is a problem with capturing functions, scopes, and Rc's. A scope must keep
 All values in memory are strongly typed. Data is not arbitrary, and a value's type cannot change. Pointers however are weakly typed, and simply point to some value in memory. A pointer can be dynamically typed, it can change, or it can remain static. This is much like Python's variable model, where any variable can be any value, but values themselves are strongly typed.
 
 Strings are implemented as a synonym for a list of characters. Creating a string and creating a list of characters results in the same data type (the compiler ensures this). In the virtual machine, strings are given more capabilities than any generic list. Vectors, arrays, and even structs are all based on this generic list type, and all are implemented through Rust's vector.
+
+## Cowl Compiler
+The compiler produces bytecode that the virtual machine can read. The compiler is responsible for valid syntax checking, for any memory faults, and for removing any abstractions that don't exist in the bytecode. Some examples of such abstractions are the existence of the string datatype (strings are simply a list of chars), variable names (all variable names are indexed and converted into an integer), and expressions (deconstructed into many separate and distinct instructions).
+
+The compiler will automatically detect scope, and it will ensure that variables that are used actually exist for that part of the code. It will determine if a function is capturing or free.
