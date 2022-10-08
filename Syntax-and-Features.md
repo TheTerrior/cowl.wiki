@@ -1,11 +1,11 @@
 ## Syntax
 Here's a Hello World project:
 
+```
 let main() {
     print("Hello, World!");
 }
-
-
+```
 
 ## Functions
 Functions in Cowl are first-class and can be higher-order. Functions are functionally equivalent to other variables. They can be passed around, referenced, and returned. Cowl also supports currying.
