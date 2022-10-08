@@ -8,4 +8,4 @@ Cowl is designed to be as natural as possible, which means easy for beginners to
 
 In general, Cowl is designed to have as few barriers to entry, and should step aside and blur into the background to allow you to make whatever you desire. It should allow you to optimize to your heart's content while giving you all the functionality you expect, without having to stress about following all the compiler's restrictions. This does mean that runtime errors exist, and that memory safety won't be guaranteed, but in all fairness most programming languages today are like this.
 
-I hope you find as much enjoyment experimenting around with this language as I did creating it.
+I hope you find as much enjoyment experimenting with this language as I did creating it.
