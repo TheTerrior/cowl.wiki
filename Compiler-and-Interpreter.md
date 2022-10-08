@@ -1,1 +1,17 @@
-a
+## Cowl Virtual Machine
+Bytecode is taken as an input. The virtual machine assumes the compiler has done most of the error checking, and as such will try to run each instruction given to it one by one. 
+
+Internally, each stack frame is assigned a new scope. A stack frame is simply placed in the stack in the top position. A scope is assigned to a stack frame, but also contains a parent scope. Variables are defined in a scope, whereas instructions to run are stored in a stack frame. A scope holds onto all its variables and keeps them alive. When a scope goes out of scope, it will also make all its variables go out of scope. There is one exception to this, and that is when a capturing function is returned as a return value. If it relies on its scope staying alive, it will keep it alive.
+
+Variables are all stored in the heap. All variables are implemented using Rust's Rc<RefCell<>> feature, however this may be changed in favor of Arc<Mutex<>> to allow for future concurrency. This allows values in memory to have multiple owners, and allows them to be deallocated once no more references exist. Scopes are also implemented in this way so that once no references exist, it will be destroyed.
+
+There is a problem with capturing functions, scopes, and Rc's. A scope must keep all its functions alive, and a capturing function must keep its scope alive, however if both referenced each other using a strong reference then we would have an infinite loop and thus a memory leak. To solve this problem, a scope holds a strong reference to all its values, and capturing functions hold a weak reference to their scope. If a variable survives past when its scope should be deallocated, then the scope's reference to the function becomes a weak reference, and the function's reference to the scope becomes a strong reference. This ensures a scope remains alive when a function requires it, but also causes no loops. The reference types will swap back and forth as needed.
+
+All values in memory are strongly typed. Data is not arbitrary, and a value's type cannot change. Pointers however are weakly typed, and simply point to some value in memory. A pointer can be dynamically typed, it can change, or it can remain static. This is much like Python's variable model, where any variable can be any value, but values themselves are strongly typed.
+
+Strings are implemented as a synonym for a list of characters. Creating a string and creating a list of characters results in the same data type (the compiler ensures this). In the virtual machine, strings are given more capabilities than any generic list. Vectors, arrays, and even structs are all based on this generic list type, and all are implemented through Rust's vector.
+
+## Cowl Compiler
+The compiler produces bytecode that the virtual machine can read. The compiler is responsible for valid syntax checking, for any memory faults, and for removing any abstractions that don't exist in the bytecode. Some examples of such abstractions are the existence of the string datatype (strings are simply a list of chars), variable names (all variable names are indexed and converted into an integer), and expressions (deconstructed into many separate and distinct instructions).
+
+The compiler will automatically detect scope, and it will ensure that variables that are used actually exist for that part of the code. It will determine if a function is capturing or free.
